@@ -1,0 +1,10 @@
+{
+  "name": "scaperev-foundation",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test",
+    "research": "node scripts/research.mjs"
+  }
+}

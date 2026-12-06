@@ -1,0 +1,44 @@
+name: ScapeRev market research
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: Public research topic
+        type: choice
+        required: true
+        options:
+          - seasonal-offers
+          - landing-pages
+          - ad-platforms
+
+permissions:
+  contents: read
+
+jobs:
+  brief:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: research
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Research and review
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          RESEARCH_TOPIC: ${{ inputs.topic }}
+        run: node scripts/research.mjs "$RESEARCH_TOPIC"
+      - name: Save draft brief
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: research-brief
+          path: research-brief.json
+          if-no-files-found: error
+          retention-days: 5
